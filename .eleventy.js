@@ -6,27 +6,23 @@ module.exports = function (eleventyConfig) {
   // PLUGINS
   eleventyConfig.addPlugin(pluginRss);
 
+  const md = new markdownIt({
+    html: true,
+    breaks: true,
+    linkify: true,
+    typographer: true,
+  });
+
   // shortcode to render markdown from string => {{ STRING | markdown | safe }}
-  eleventyConfig.addFilter('markdown', function(value) {
-    let markdown = require('markdown-it')({
-      html: true
-    });
-    return markdown.render(value);
+  eleventyConfig.addFilter('markdown', (value) => {
+    return md.render(value);
   });
 
   // rebuild on CSS changes
   eleventyConfig.addWatchTarget('./src/_includes/css/');
 
   // Markdown
-  eleventyConfig.setLibrary(
-    'md',
-    markdownIt({
-      html: true,
-      breaks: true,
-      linkify: true,
-      typographer: true
-    })
-  )
+  eleventyConfig.setLibrary('md', md);
 
   //create collections
   eleventyConfig.addCollection('sections', async (collection) => {
